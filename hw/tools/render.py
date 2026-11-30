@@ -5,7 +5,7 @@ carry their net name when they are big enough on the page; footprints show their
 on F.Cu are solid, In1/In2 dashed and lighter, B.Cu dotted. With --rats, each net's unrouted pads are joined by a
 thin minimum spanning tree (GND left out unless --rats-gnd), so placement can be judged before routing.
 
-  --refs U4,L1,...   frame these footprints (plus --pad mm, default 1.5)
+  --refs U5,L1,...   frame these footprints (plus --pad mm, default 1.5)
   --bbox x0,y0,x1,y1 frame this box (mm)
   --layers F.Cu,In1.Cu,In2.Cu,B.Cu  which copper to draw (default all; F on top)
   --ppmm N           pixels per mm (default 60)

@@ -1,8 +1,8 @@
 """Fan connector in ngspice (`.3.13`): the 25 kHz PWM line into the fan and the fan's open-collector tach back to the
 ESP32-C6, through the fan's cable, and the fan load switch's dissipation.
 
-Board, as on the schematic: GPIO (FAN_PWM) --- R28 100R --- J6.4 and J6.3 --- R27 1k --- GPIO (FAN_TACH) with R16 10k
-to 3V3 and C39 1 nF to GND (R31, a divider leg to GND, is not fitted); the firmware also enables the pin's own pull-up (45k, `board.rs`) and a 1023-cycle PCNT glitch filter
+Board, as on the schematic: GPIO (FAN_PWM) --- R21 100R --- J6.4 and J6.3 --- R22 1k --- GPIO (FAN_TACH) with R23 10k
+to 3V3 and C26 1 nF to GND (R24, a divider leg to GND, is not fitted); the firmware also enables the pin's own pull-up (45k, `board.rs`) and a 1023-cycle PCNT glitch filter
 (12.8 us at 80 MHz). VFAN (J6.2) is 5 V through U7 TPS2553 (85 mohm typ, 135 max over temperature, 182.6 C/W in
 SOT-23). The fan is a 5 V 4-wire PWM fan (Noctua NF-A6x25 5V PWM, placeholder): its PWM input is pulled up inside
 the fan (to 5 V at most, Intel 4-wire spec; the value is not published, so it is swept here) and its tach is an
@@ -37,7 +37,7 @@ class Fan:
     c_cable: float = 15e-12  # each conductor to the others and ground, 20 cm lead [est]
     c_mutual: float = 8e-12  # PWM to tach conductor, adjacent in the lead [est]
     l_cable: float = 0.15e-6  # each conductor [est]
-    c_pin: float = 1e-9  # C39 at the pin, fitted
+    c_pin: float = 1e-9  # C26 at the pin, fitted
 
 
 DIODES = ".model DCLAMP D(IS=1e-14 N=1.05 RS=10)"  # the GPIO pad's ESD diodes [est]
@@ -49,23 +49,23 @@ def run(f: Fan = Fan(), t_end: float = 2 * 200e-6) -> dict[str, np.ndarray]:
     net = f"""* fan lines
 Vdd vdd 0 DC {VDD}
 Vfan vfan 0 DC {VFAN}
-* PWM: GPIO, R28, the lead, the fan's input
+* PWM: GPIO, R21, the lead, the fan's input
 Vg g 0 PULSE(0 {VDD} 3u 2n 2n {per / 2} {per})
 Rg g gp {R_GPIO}
-R28 gp jp 100
+R21 gp jp 100
 Lp jp fp {f.l_cable}
 Cpj jp 0 {f.c_cable / 2}
 Cpf fp 0 {f.c_cable / 2 + 10e-12}
 Rppu fp vfan {f.pwm_pullup}
-* tach: the fan's open collector, the lead, R27, R16, the pin's pull-up, clamps and capacitance
+* tach: the fan's open collector, the lead, R22, R23, the pin's pull-up, clamps and capacitance
 Vt tg 0 PULSE(0 1 {TACH_PERIOD / 4} 1u 1u {TACH_PERIOD / 2} {TACH_PERIOD})
 Sot ftach 0 tg 0 SWOC
 .model SWOC SW(VT=0.5 VH=0.05 RON={f.tach_ron} ROFF=1e9)
 {tpu}Lt ftach jt {f.l_cable}
 Ctf ftach 0 {f.c_cable / 2}
 Ctj jt 0 {f.c_cable / 2}
-R27 jt tach 1k
-R16 tach vdd 10k
+R22 jt tach 1k
+R23 tach vdd 10k
 Rint tach vdd 45k
 Cin tach 0 {5e-12 + f.c_pin}
 Dhi tach vddc DCLAMP
@@ -133,7 +133,7 @@ def pwm_report(f: Fan = Fan()) -> dict[str, float]:
 R_ON_MAX = 0.135  # TPS2553 DBV, -40..125 C [spec]
 THETA_JA = 182.6  # C/W [spec]
 I_FAN = 0.19  # NF-A6x25 5V PWM at full speed (ICD)
-I_LIMIT = 0.519  # R6 49.9k
+I_LIMIT = 0.519  # R17 49.9k
 
 
 def load_switch() -> dict[str, float]:

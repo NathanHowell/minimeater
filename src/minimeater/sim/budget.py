@@ -1,8 +1,8 @@
 """Probe channel error budget (`.3.12`): every board-side error source at its datasheet limit, combined worst case
 and by Monte Carlo, over 32-600 F for each probe family.
 
-The channel as on the schematic (bias at the tip, ADR 0002's 2026-10-12 amendment): VREF_PROBE --- R23 47k --- tip
-(TPD4E05U06 to GND) --- R19 1k --- AINx (C29 100 nF, ADS122C04 input). REFP is the same VREF_PROBE node, so the
+The channel as on the schematic (bias at the tip, ADR 0002's 2026-10-12 amendment): VREF_PROBE --- R9 47k --- tip
+(TPD4E05U06 to GND) --- R13 1k --- AINx (C20 100 nF, ADS122C04 input). REFP is the same VREF_PROBE node, so the
 rail's value and the reference input current cancel. The firmware reads x = code / full scale, subtracts the
 shorted-input offset it measures every pass (`probes.rs`), takes R = 47k x / (1 - x) and Steinhart-Hart.
 
@@ -35,7 +35,7 @@ class Bounds:
     bias_tc: float = 25e-6 * DT  # 25 ppm/K over 25-85 C [spec]
     esd_leak: float = 10e-9  # TPD4E05U06, max over temperature, I/O to GND only (0..10 nA) [spec; typ 10 pA]
     adc_in: float = 5e-9 + 10e-12 * DT  # ADS122C04 absolute input current, PGA bypassed, +-5 nA typ + 10 pA/C [spec typ; no max]
-    series_tol: float = 1e-2  # R19 1 % (matters only with the input current)
+    series_tol: float = 1e-2  # R13 1 % (matters only with the input current)
     gain: float = 5e-4 + 2e-6 * DT  # gain error 0.05 % max (gain 1-32) + 2 ppm/C max [spec]
     offset: float = 10e-6  # after the firmware's shorted-input offset subtraction [est; uncalibrated max 150 uV]
     inl: float = 15e-6 * 2 * VCC  # 15 ppm of FSR (+-VREF) max [spec]
@@ -85,7 +85,7 @@ def terms_f(probe: Thermistor, t_f: float, b: Bounds = B) -> dict[str, float]:
 def worst_f(probe: Thermistor, t_f: float, b: Bounds = B) -> float:
     """Worst error (F, magnitude) over every corner of the sources' ranges, self-heating included."""
     rng = _ranges(b)
-    names = [n for n in TERMS if n not in ("series_tol",)]  # R19's tolerance is second order; held at its worse end below
+    names = [n for n in TERMS if n not in ("series_tol",)]  # R13's tolerance is second order; held at its worse end below
     sh = self_heating_f(probe, t_f)
     worst = 0.0
     for signs in itertools.product((0, 1), repeat=len(names)):
@@ -116,17 +116,17 @@ def monte_carlo_f(probe: Thermistor, t_f: float, n: int = 4000, b: Bounds = B, s
 
 
 def dc_ratio_spice(probe: Thermistor, t_f: float, i_esd: float, i_adc: float) -> float:
-    """The same channel in ngspice (with FB2/R18/C27/C28 from `frontend`): x = v(ain) / v(vref)."""
+    """The same channel in ngspice (with FB2/R8/C8/C13 from `frontend`): x = v(ain) / v(vref)."""
     from .frontend import RAIL
 
     r_t = probe.r(f_to_k(t_f))
     net = f"""* channel dc
 Vrail rail 0 DC {VCC}
-{RAIL}R23 vref tip {R_BIAS}
+{RAIL}R9 vref tip {R_BIAS}
 Rt tip 0 {r_t}
 Iesd tip 0 DC {i_esd}
-R19 tip ain {R_SERIES}
-C29 ain 0 {C_NODE}
+R13 tip ain {R_SERIES}
+C20 ain 0 {C_NODE}
 Iadc ain 0 DC {i_adc}
 .control
 op
@@ -155,10 +155,10 @@ def kickback(probe: Thermistor, t_f: float, c_s: float, t_conv: float = 50e-3) -
     per = 1 / F_MOD
     net = f"""* kickback
 Vref vref 0 DC {VCC}
-R23 vref tip {R_BIAS}
+R9 vref tip {R_BIAS}
 Rt tip 0 {r_t}
-R19 tip ain {R_SERIES}
-C29 ain 0 {C_NODE}
+R13 tip ain {R_SERIES}
+C20 ain 0 {C_NODE}
 Vp1 p1 0 PULSE(0 1 0 5n 5n {per / 2 - 20e-9} {per})
 Vp2 p2 0 PULSE(0 1 {per / 2} 5n 5n {per / 2 - 20e-9} {per})
 S1 ain cs p1 0 SW

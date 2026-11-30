@@ -1,8 +1,8 @@
 """Probe front-end in ngspice: the schematic's per-jack network, one channel, against the Python error model.
 
-Per channel (schematic, sheet probe): J tip --- R19 1k --- AINx node; the node has R23 47k up to VREF_PROBE and
-C29 100 nF to AGND, and goes to the ADS122C04 pin. VREF_PROBE is 3V3A through FB2, R18 10 ohm, C27 10 uF, C28 100 nF.
-The topology argument moves the bias resistor to the tip side of R19 ("bias_at_tip"), which is what ADR 0002
+Per channel (schematic, sheet probe): J tip --- R13 1k --- AINx node; the node has R9 47k up to VREF_PROBE and
+C20 100 nF to AGND, and goes to the ADS122C04 pin. VREF_PROBE is 3V3A through FB2, R8 10 ohm, C8 10 uF, C13 100 nF.
+The topology argument moves the bias resistor to the tip side of R13 ("bias_at_tip"), which is what ADR 0002
 describes.
 """
 
@@ -26,21 +26,21 @@ RAIL = """\
 Rdc rail f1 0.2
 Lfb f1 f2 0.8u
 Rfb f1 f2 700
-R18 f2 vref 10
-C27 vref 0 10u
-C28 vref 0 100n
+R8 f2 vref 10
+C8 vref 0 10u
+C13 vref 0 100n
 """
 
 
 def channel(topology: str, r_probe: float) -> str:
     """Netlist body for one channel. `rail` is driven by the caller; `tip` is the jack tip; `ain` the ADC pin."""
     if topology == "as_drawn":  # tip - 1k - node(47k up, 100n, ADC)
-        net = f"R19 tip ain {R_SERIES}\nR23 vref ain {R_BIAS}\n"
+        net = f"R13 tip ain {R_SERIES}\nR9 vref ain {R_BIAS}\n"
     elif topology == "bias_at_tip":  # tip(47k up) - 1k - node(100n, ADC)
-        net = f"R23 vref tip {R_BIAS}\nR19 tip ain {R_SERIES}\n"
+        net = f"R9 vref tip {R_BIAS}\nR13 tip ain {R_SERIES}\n"
     else:
         raise ValueError(topology)
-    return RAIL + net + f"C29 ain 0 {C_NODE}\nRt tip 0 {r_probe}\nIleak ain 0 DC {I_LEAK}\n"
+    return RAIL + net + f"C20 ain 0 {C_NODE}\nRt tip 0 {r_probe}\nIleak ain 0 DC {I_LEAK}\n"
 
 
 def ratio_to_f(probe: Thermistor, x: float) -> float:

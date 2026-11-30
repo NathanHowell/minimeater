@@ -3,7 +3,7 @@
 //! the ADC's die, so the air is recovered from the two readings.
 
 /// The fraction of the board's excess over the air that the sensor picks up. `[est]`, 0.1 from the well's venting and the
-/// sensor's distance from U4; the bench measures it (`docs/icd.md`, ambient) and this is the value to change.
+/// sensor's distance from U5; the bench measures it (`docs/icd.md`, ambient) and this is the value to change.
 pub const SELF_HEAT: f64 = 0.1;
 /// The most the compensation may move a reading, C. A wrong coefficient or a die reading that is off must not make the
 /// airflow map plan for another day's weather.

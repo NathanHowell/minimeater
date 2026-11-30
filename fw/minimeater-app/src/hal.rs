@@ -63,7 +63,7 @@ pub trait Servo {
     fn set_pulse_us(&mut self, us: u16);
 }
 
-/// The damper servo's supply current, across the shunt in its supply (ADR 0004: R36 and U13 into an ADC1 pin).
+/// The damper servo's supply current, across the shunt in its supply (ADR 0004: R39 and U11 into an ADC1 pin).
 pub trait ServoCurrent {
     /// Current now, mA, averaged over a few conversions; 0 while the servo is unpowered.
     fn ma(&mut self) -> u16;

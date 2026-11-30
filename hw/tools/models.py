@@ -26,15 +26,15 @@ for f in b.GetFootprints():
         f.Models().pop_back()
     for m in src.Models():
         f.Add3DModel(m)
-# the Espressif module's footprint carries no model line: the vendored STEP, unrotated at the footprint origin
-u1 = b.FindFootprintByReference('U1')
-if u1 is not None and not len(list(u1.Models())):
+# should the Espressif module's footprint carry no model line: the vendored STEP, unrotated at the footprint origin
+esp = b.FindFootprintByReference('U10')
+if esp is not None and not len(list(esp.Models())):
     m = pcbnew.FP_3DMODEL()
     m.m_Filename = '${KIPRJMOD}/lib/3d/ESP32-C6-WROOM-1.step'
     # the model's corner is at its origin: x 0..18, y 0..25.5 with the antenna at y = 25.5; the footprint's origin is the
     # pad block's centre (x +-9, antenna end at y = -15.75), and the model's y runs against the footprint's
     m.m_Offset = pcbnew.VECTOR3D(-9.0, -9.75, 0.0)
-    u1.Add3DModel(m)
-    missing.remove('U1')
+    esp.Add3DModel(m)
+    missing.remove('U10')
 print('no model for', missing)
 pcbnew.SaveBoard(sys.argv[2], b)

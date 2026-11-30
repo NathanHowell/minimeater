@@ -1,10 +1,10 @@
-"""5 V input in ngspice: USB hot-plug (cable L/R ringing into the board's input, its TVS and the U12 eFuse) and the
+"""5 V input in ngspice: USB hot-plug (cable L/R ringing into the board's input, its TVS and the U4 eFuse) and the
 load-switch inrush of the servo and fan outputs.
 
-Board, as on the schematic (sheet power): J1 -> VBUS_RAW (D1 SMF5V0A TVS, C41 100 nF) -> U12 TPS259531 eFuse
--> VBUS_F with C1 100 uF 1210, C2 and C4 10 uF 0805, three 100 nF; U4 (buck), U5 (LDO), U6/U7 (load switches) hang on
+Board, as on the schematic (sheet power): J1 -> VBUS_RAW (D1 SMF5V0A TVS, C7 100 nF) -> U4 TPS259531 eFuse
+-> VBUS_F with C5 100 uF 1210, C18 and C1 10 uF 0805, three 100 nF; U5 (buck), U6 (LDO), U12/U7 (load switches) hang on
 VBUS_F. Absolute maxima: 20 V at the eFuse's input; 6 V at VBUS_F on the TLV62569 and TLV75533P, 7 V on the TPS2553
-(datasheets). The first board had a PTC (F1) where U12 is; `front_end="ptc"` keeps that for comparison.
+(datasheets). The first board had a PTC (F1) where U4 is; `front_end="ptc"` keeps that for comparison.
 """
 
 from dataclasses import dataclass
@@ -20,12 +20,12 @@ TVS = ".model DTVS D(IS=1e-12 N=1 BV=6.8 IBV=1m RS=0.11 CJO=80p)"  # SMF5V0A: ~6
 CAPS = {"nominal": (100e-6, 10e-6, 10e-6, 100e-9), "derated": (45e-6, 5.5e-6, 5.5e-6, 90e-9)}
 ESR = 3e-3
 
-# U12 TPS259531 (SLVSE57C) as a behavioural switch: off until the turn-on delay, then the output follows a ramp at the
+# U4 TPS259531 (SLVSE57C) as a behavioural switch: off until the turn-on delay, then the output follows a ramp at the
 # dVdt slew rate, never above the input or the overvoltage clamp, the current never above the limit. The internal
 # FET's 34 mohm is the resistance in series.
 EFUSE_RON = 0.034
-EFUSE_ILIM = 2000 / 1000 + 0.04  # R35 R_ILM 1k: 2.04 A (eq. 4), the old PTC's 2 A
-EFUSE_SR = 42000 / 10e3 * 1e3  # C42 C_dVdt 10 nF: 4.2 V/ms (eq. 3), in V/s
+EFUSE_ILIM = 2000 / 1000 + 0.04  # R7 R_ILM 1k: 2.04 A (eq. 4), the old PTC's 2 A
+EFUSE_SR = 42000 / 10e3 * 1e3  # C3 C_dVdt 10 nF: 4.2 V/ms (eq. 3), in V/s
 EFUSE_DELAY = 0.4e-3  # turn-on delay with C_dVdt, after EN crosses UVLO [est from the 149-289 us of Table 7.6]
 EFUSE_CLAMP = 5.7  # output clamp, TPS25953x: 5.2-5.7 V while clamping (VCLAMP max)
 
@@ -36,14 +36,14 @@ class HotPlug:
     r_cable: float
     caps: str = "derated"
     r_ptc: float = R_PTC
-    front_end: str = "efuse"  # "efuse" (U12, as built) or "ptc" (F1, the first board)
+    front_end: str = "efuse"  # "efuse" (U4, as built) or "ptc" (F1, the first board)
 
 
 def hotplug(h: HotPlug) -> dict[str, float]:
-    c1, c2, c4, cs = CAPS[h.caps]
+    c5, c18, c1, cs = CAPS[h.caps]
     if h.front_end == "ptc":
         fe = f"Rptc b c {h.r_ptc}\n"
-    else:  # C41 at the input, then the switch
+    else:  # C7 at the input, then the switch
         fe = (f"Cin b nin {cs}\nRin nin 0 {ESR}\n"
               f"Bfuse b c I = min(max((min(min(v(b), {EFUSE_CLAMP}), {EFUSE_SR} * max(time - {EFUSE_DELAY}, 0)) - v(c)) / {EFUSE_RON}, 0), {EFUSE_ILIM})\n"
               "Rbleed c 0 1meg\n")
@@ -55,14 +55,14 @@ Rcab a b {h.r_cable}
 Vtv b tvk 0
 D1 0 tvk DTVS
 {TVS}
-{fe}C1 c n1 {c1}
-R1 n1 0 {ESR}
-C2 c n2 {c2}
-R2 n2 0 {ESR}
-C4 c n4 {c4}
-R4 n4 0 {ESR}
-C3 c n3 {cs}
-R3 n3 0 {ESR}
+{fe}C5 c n1 {c5}
+Resr5 n1 0 {ESR}
+C18 c n2 {c18}
+Resr18 n2 0 {ESR}
+C1 c n4 {c1}
+Resr1 n4 0 {ESR}
+C16 c n3 {cs}
+Resr16 n3 0 {ESR}
 .control
 tran 20n {t_end}
 let ic = -i(vusb)

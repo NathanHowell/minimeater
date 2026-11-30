@@ -28,7 +28,7 @@ def test_budget_case_fits_the_1p5_a_source():
 
 def test_buck_beats_a_linear_regulator_at_the_tx_burst():
     r = D.solve(D.SCENARIOS[1])
-    assert r["U4"] < 0.2 * (D.V_BUS - D.V_3V3) * D.SCENARIOS[1].i_3v3
+    assert r["U5"] < 0.2 * (D.V_BUS - D.V_3V3) * D.SCENARIOS[1].i_3v3
 
 
 def test_buck_efficiency_follows_the_curve():
@@ -39,8 +39,8 @@ def test_buck_efficiency_follows_the_curve():
 
 def test_limits_hold_the_loads_the_firmware_gates():
     f = D.faults()
-    # a stall is limited, not a short: U6's drop is the supply less what the rotor takes at 0.6 A
-    stall = f["U6, servo stalled at 1.2 A (hard)"]
+    # a stall is limited, not a short: U12's drop is the supply less what the rotor takes at 0.6 A
+    stall = f["U12, servo stalled at 1.2 A (hard)"]
     assert stall["drop"] == pytest.approx(D.V_BUS - D.I_SERVO_LIMIT * D.V_BUS / 1.2)
     assert all(v["p"] > 1.0 for v in f.values())  # every fault case is a thermal-shutdown case
 

@@ -1,14 +1,14 @@
 """5 V and 3.3 V rail transients in ngspice (`.3.14`): plug-in and power-on, the radio's TX bursts, the servo's turn-on and
 stall, and weak or sagging USB sources, through the whole path of the schematic's power sheet.
 
-Path: USB source (V, cable R and L, or a current-limited source) -> D1 TVS, C41 -> U12 TPS259531 eFuse (behavioural,
-as `power.py`) -> VBUS_F (C1 100 uF, C2/C4 10 uF, 100 nF) -> U4 (3V3 buck), FB1 -> U5 (3V3A LDO), U6 (servo switch), U7 (fan
+Path: USB source (V, cable R and L, or a current-limited source) -> D1 TVS, C7 -> U4 TPS259531 eFuse (behavioural,
+as `power.py`) -> VBUS_F (C5 100 uF, C18/C1 10 uF, 100 nF) -> U5 (3V3 buck), FB1 -> U6 (3V3A LDO), U12 (servo switch), U7 (fan
 switch).
 
-U4 is two behavioural halves (TI's transient model of the TLV62569 does run, `ti_models.py`, `buck_ti.py`, but it is optimistic
+U5 is two behavioural halves (TI's transient model of the TLV62569 does run, `ti_models.py`, `buck_ti.py`, but it is optimistic
 against the datasheet's own waveforms: a third of the PSM ripple, 0.6 of the load-step dip, 97-99 % efficiency where the part is
 95 %. So the scenarios and the 3V3 floor use the capture-based half below, and `Rails(buck="ti")` runs the same netlist with TI's
-model as U4, which `ti_crosscheck` does for six of them as a check on the 5 V side):
+model as U5, which `ti_crosscheck` does for six of them as a check on the 5 V side):
 - its input is a constant-power load (the converter's efficiency over the 3V3 power), switched on at UVLO and soft-started over
   800 us, which is what the 5 V rail sees (and the only source of rail interaction: a regulator's input resistance is negative);
 - its output is the regulated 3V3 less the load step's droop, taken from the datasheet's own transient capture (SLVSDG1C
@@ -18,7 +18,7 @@ model as U4, which `ti_crosscheck` does for six of them as a check on the 5 V si
 The loop itself is not modelled: a PI loop that reproduces the capture's 0.2 V dip and 4 us recovery is not a fit of this
 controller (DCS-Control has far more DC gain than the capture can set), so the capture is used as measured.
 
-U5 is its dropout and regulation window on a 1 uF input behind FB1; the module and the ADC are current loads.
+U6 is its dropout and regulation window on a 1 uF input behind FB1; the module and the ADC are current loads.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -30,11 +30,11 @@ from . import ngspice, ti_models
 from .dissipation import L1_DCR
 from .power import CAPS, EFUSE_CLAMP, EFUSE_DELAY, EFUSE_ILIM, EFUSE_RON, EFUSE_SR, ESR, TVS
 
-V3_NOM = 0.6 * (1 + 453e3 / 100e3)  # R3 / R4: 3.318 V
+V3_NOM = 0.6 * (1 + 453e3 / 100e3)  # R5 / R3: 3.318 V
 V3_LOW = 0.588 * (1 + 453e3 * 0.99 / (100e3 * 1.01))  # VFB low, resistors 1 % the wrong way: 3.205 V
 V3_HIGH = 0.612 * (1 + 453e3 * 1.01 / (100e3 * 0.99))
 V3A = 3.3
-ETA = 0.93  # U4 at 0.08-0.35 A, input 5 V, with the board's allowance (`dissipation.py`)
+ETA = 0.93  # U5 at 0.08-0.35 A, input 5 V, with the board's allowance (`dissipation.py`)
 ETA_TI = 0.985  # TI's model at 0.1-0.35 A (it has no switching loss): what the model-in-the-loop runs add back to ETA
 BUCK_SS = 0.8e-3  # s [spec]
 BUCK_UVLO_ON, BUCK_UVLO_OFF = 2.45, 2.3  # V [spec]
@@ -44,7 +44,7 @@ DIP_TAU = 4e-6  # s
 C_OUT_3V3 = 3 * 10e-6 * 0.55 + 5 * 100e-9 * 0.9  # derated at 3.3 V (`power.md`)
 R_FB1 = 0.1  # ohm: 600R@100MHz 1.3 A ferrite, DC resistance [est]
 I_ANALOG = 0.85e-3  # A on 3V3A (`dissipation.py`)
-UVLO_EFUSE_OFF = 3.65  # V at the eFuse's input, falling (R33 / R34)
+UVLO_EFUSE_OFF = 3.65  # V at the eFuse's input, falling (R6 / R4)
 V_MCU_MIN = 3.0  # V, ESP32-C6-WROOM-1 VDD33 minimum [spec]
 
 
@@ -55,7 +55,7 @@ class Rails:
     l_cable: float = 1e-6
     i_limit: float | None = None  # a current-limited source (a Default or 1.5 A port): no cable inductance then
     caps: str = "derated"
-    c1: float | None = None  # VBUS_F bulk override, F (derated value)
+    c5: float | None = None  # VBUS_F bulk override, F (derated value)
     v3: float = V3_NOM
     c_out: float = C_OUT_3V3
     i_mcu_idle: float = 0.080  # A at 3.3 V
@@ -68,7 +68,7 @@ class Rails:
     t_mcu: float = 3.5e-3  # the module starts drawing once 3V3 is up (EN delay)
     t_stop: float = 12e-3
     label: str = ""
-    buck: str = "behavioural"  # "behavioural" (the capture-based U4 above) or "ti" (TI's transient model, `ti_models.py`)
+    buck: str = "behavioural"  # "behavioural" (the capture-based U5 above) or "ti" (TI's transient model, `ti_models.py`)
 
 
 TI_STEP = 50e-9  # s, the ceiling on the time step with TI's switching model (20 ns gives the same dip and ripple at twice the run time)
@@ -90,9 +90,9 @@ def _load_pwl(r: Rails) -> str:
 
 
 def netlist(r: Rails) -> str:
-    c1, c2, c4, cs = CAPS[r.caps]
-    if r.c1 is not None:
-        c1 = r.c1
+    c5, c18, c1, cs = CAPS[r.caps]
+    if r.c5 is not None:
+        c5 = r.c5
     if r.i_limit:  # Norton source with a hard limit, ramping up over 1 us like a plug-in
         src = (f"Vramp ramp 0 PWL(0 0 1u 1)\n"
                f"Bsrc 0 bs I = {r.i_limit} * tanh(4 * max(v(ramp) * ({r.v_src} - v(b)) / {r.r_cable}, 0) / {r.i_limit})\n"
@@ -105,7 +105,7 @@ def netlist(r: Rails) -> str:
         lib = ti_models.tlv62569()
         if lib is None:
             raise RuntimeError("TI's TLV62569 model is not available (ti_models.tlv62569)")
-        u4 = f"""* U4: TI's transient model (EN on VIN as on the board), L1, the output capacitors, R3/R4 and C7; the 3V3 load is a sink
+        u4 = f"""* U5: TI's transient model (EN on VIN as on the board), L1, the output capacitors, R5/R3 and C4; the 3V3 load is a sink
 .include {lib}
 X4 c fb sw c 0 {ti_models.SUBCKT}
 L1 sw lo 2.2u
@@ -114,7 +114,7 @@ Co o co {r.c_out}
 Rco co 0 {ESR}
 Rt o fb {100e3 * (r.v3 / 0.6 - 1)}
 Rb fb 0 100k
-C7 o fb 6.8p
+C4 o fb 6.8p
 Vil il 0 {_load_pwl(r)}
 Bld o 0 I = v(il) * min(max(v(o), 0) / 0.5, 1)
 * what TI's model leaves out: its losses, as power taken at VBUS_F
@@ -123,7 +123,7 @@ Bxl c 0 I = (v(c) > {BUCK_UVLO_OFF}) * max(v(o), 0) * v(il) * {1 / ETA - 1 / ETA
         opts = ".options reltol=1e-3 method=gear gmin=1e-9 abstol=1e-9 vntol=1e-5\n"
         tran = f"tran {TI_STEP} {r.t_stop} 0 {TI_STEP}"
     else:
-        u4 = f"""* U4: soft start of the output set point (1 over {BUCK_SS} s while VBUS_F is above UVLO, back to 0 below it)
+        u4 = f"""* U5: soft start of the output set point (1 over {BUCK_SS} s while VBUS_F is above UVLO, back to 0 below it)
 Bss 0 ss I = ((v(c) > {BUCK_UVLO_ON}) * (v(ss) < 1) / {BUCK_SS}) - ((v(c) < {BUCK_UVLO_OFF}) * (v(ss) > 0) * 1000)
 Css ss 0 1
 Rss ss 0 1e12
@@ -132,7 +132,7 @@ Vil il 0 {_load_pwl(r)}
 Rf il ilp 1k
 Cf ilp 0 {DIP_TAU / 1e3}
 Bo o 0 V = min({r.v3} * v(ss), v(c) - v(il) * {DROPOUT_R}) * (v(ss) > 0.001) - {DIP_V_PER_A} * (v(il) - v(ilp))
-* U4's input: constant power through the converter's efficiency, plus the output capacitor's charging
+* U5's input: constant power through the converter's efficiency, plus the output capacitor's charging
 Bq c 0 I = (v(c) > {BUCK_UVLO_OFF}) * (35u + (max(v(o), 0) * (v(il) + {r.c_out} * {V3_NOM} / {BUCK_SS} * (v(ss) < 1) * (v(ss) > 0)) / {ETA}) / max(v(c), 1))
 """
         opts = ""
@@ -145,24 +145,24 @@ D1 0 tvk DTVS
 {TVS}
 Cin b nin {2 * cs}
 Rin nin 0 {ESR}
-* U12 eFuse: soft start from {EFUSE_DELAY}, clamp, current limit; off below the falling UVLO
+* U4 eFuse: soft start from {EFUSE_DELAY}, clamp, current limit; off below the falling UVLO
 Bfuse b c I = (v(b) > {UVLO_EFUSE_OFF}) * min(max((min(min(v(b), {EFUSE_CLAMP}), {EFUSE_SR} * max(time - {EFUSE_DELAY}, 0)) - v(c)) / {EFUSE_RON}, 0), {EFUSE_ILIM})
 Rbleed c 0 1meg
-C1 c n1 {c1}
-R1 n1 0 {ESR}
-C2 c n2 {c2}
-R2 n2 0 {ESR}
-C4 c n4 {c4}
-R4 n4 0 {ESR}
-C3 c n3 {cs * 3}
-R3 n3 0 {ESR}
-{u4}* U5 behind FB1
+C5 c n1 {c5}
+Resr5 n1 0 {ESR}
+C18 c n2 {c18}
+Resr18 n2 0 {ESR}
+C1 c n4 {c1}
+Resr1 n4 0 {ESR}
+C16 c n3 {cs * 3}
+Resr16 n3 0 {ESR}
+{u4}* U6 behind FB1
 Rfb c ldoin {R_FB1}
 Cld ldoin 0 0.55u
 Bl a3 0 V = min({V3A}, v(ldoin) - 0.005) * (v(ldoin) > 2)
 Cl3 a3 0 1.3u
 Bla ldoin 0 I = {I_ANALOG} * (v(ldoin) > 2)
-* U7 fan and U6 servo load switches (TPS2553: limit 0.519 and 0.6 A), enabled by the MCU
+* U7 fan and U12 servo load switches (TPS2553: limit 0.519 and 0.6 A), enabled by the MCU
 Ven_f ef 0 PWL(0 0 {tf} 0 {tf + 1e-6} {3.3 if r.fan_on else 0})
 Ven_s es 0 PWL(0 0 {ts} 0 {ts + 1e-6} {3.3 if r.servo != 'off' else 0})
 Bsw_f c vf I = (v(ef) > 1.1) * min(max((v(c) - v(vf)) / 0.1, 0), 0.519)
@@ -236,8 +236,8 @@ def scenarios() -> dict[str, list[tuple[str, Rails, dict[str, float]]]]:
                   go("4.75 V, 0.3 ohm, 1.5 A source", Rails(v_src=4.75, r_cable=0.3, i_limit=1.5, l_cable=0, v3=V3_LOW, **WORST)),
                   go("4.75 V, 0.3 ohm, 1.0 A source", Rails(v_src=4.75, r_cable=0.3, i_limit=1.0, l_cable=0, v3=V3_LOW, **WORST)),
                   go("4.75 V, 0.3 ohm, 0.5 A source", Rails(v_src=4.75, r_cable=0.3, i_limit=0.5, l_cable=0, v3=V3_LOW, **WORST))]
-    g["bulk"] = [go(f"C1 = {c1 * 1e6:g} uF (derated)", Rails(c1=c1, v_src=4.75, r_cable=0.3, l_cable=2e-6, v3=V3_LOW, **WORST))
-                 for c1 in (1e-9, 10e-6, 22e-6, 45e-6, 90e-6)]
+    g["bulk"] = [go(f"C5 = {c5 * 1e6:g} uF (derated)", Rails(c5=c5, v_src=4.75, r_cable=0.3, l_cable=2e-6, v3=V3_LOW, **WORST))
+                 for c5 in (1e-9, 10e-6, 22e-6, 45e-6, 90e-6)]
     return g
 
 
@@ -245,7 +245,7 @@ R_HI = V3_HIGH
 
 
 def ti_crosscheck(g: dict[str, list]) -> list[tuple[str, Rails, dict[str, float], dict[str, float]]] | None:
-    """Six of `scenarios()`'s runs again with TI's transient model as U4 (3-6 minutes each, in parallel): [(name, setup,
+    """Six of `scenarios()`'s runs again with TI's transient model as U5 (3-6 minutes each, in parallel): [(name, setup,
     behavioural metrics, TI metrics)]. None when the model is not available."""
     if ti_models.tlv62569() is None:
         return None

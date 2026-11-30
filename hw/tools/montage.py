@@ -29,23 +29,25 @@ PRO = os.path.join(HERE, "..", "minimeater.kicad_pro")
 
 # (tag, title, refs)
 BLOCKS = [
-    ("U4", "U4 buck 3V3", "U4,L1,C4,C5,C6,C7,C14,R3,R4"),
-    ("U5", "U5 LDO 3V3A", "U5,C8,C9,C15,FB1"),
-    ("U6/7", "U7 fan / U6 servo switches", "U6,U7,C10,C11,C12,C13,C16,C17,R5,R6,R8,R9"),
-    ("U2", "U2 USB ESD", "U2,R1,R2"),
-    ("VBUS", "VBUS entry", "D1,F1,C1,C2,C3"),
-    ("U9", "U9/U14 probe ESD", "U9,U14"),
-    ("U11", "U11 secure element", "U11,C34"),
-    ("U8", "U8 probe ADC", "U8,C24,C25,C26,C27,C28,C29,C30,C31,C32,R17,R18,R19,R20,R21,R22,R23,R24,R25,R26,FB2"),
-    ("U1", "U1 ESP32-C6 module", "U1,C18,C19,C20,C21,C22,R10"),
-    ("J6p", "J6 fan parts", "R27,R28,R16,C35"),
-    ("J7p", "J7 servo parts", "R29,R30,C36,C37"),
-    ("BTN", "Boot button", "SW1,R13,C23"),
-    ("PU", "Pull-ups", "R14,R15,R7,R11"),
-    ("C33", "C33 (at U10)", "C33"),
-    ("R12", "R12 (at D2)", "R12"),
+    ("U5", "U5 buck 3V3", "U5,L1,C1,C11,C17,C4,C2,R5,R3"),
+    ("U6", "U6 LDO 3V3A", "U6,C6,C19,C22,FB1"),
+    ("U7/12", "U7 fan / U12 servo switches", "U12,U7,C33,C35,C15,C10,C41,C9,R38,R17,R42,R18"),
+    ("U1", "U1 USB ESD", "U1,R1,R2"),
+    ("VBUS", "VBUS entry and U4 eFuse", "D1,U4,C7,C3,R6,R4,R7,C5,C18,C16"),
+    ("U2/3", "U2/U3 probe ESD", "U2,U3"),
+    ("U9", "U9 secure element", "U9,C28"),
+    ("U8", "U8 probe ADC", "U8,C25,C24,C23,C8,C13,C20,C12,C14,C21,R20,R8,R13,R14,R15,R16,R9,R11,R12,R10,FB2"),
+    ("U10", "U10 ESP32-C6 module", "U10,C36,C31,C29,C39,C40,R40"),
+    ("U11", "U11 servo current sense", "U11,R39,C37,R41,C38"),
+    ("RING", "Probe rings", "R29,R30,R31,R32,R33,R34,R36,R37"),
+    ("J6p", "J6 fan parts", "R22,R21,R23,C27"),
+    ("J7p", "J7 servo parts", "R28,R27,C32,C30"),
+    ("BTN", "Boot button", "SW1,R35,C34"),
+    ("PU", "Pull-ups", "R26,R25,R19"),
+    ("C42", "C42 (at U13)", "C42"),
+    ("R43", "R43 (at D2)", "R43"),
 ]
-FIXED = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "D2", "U10"]
+FIXED = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "D2", "U13"]
 SKIP_NETS = {"GND"}
 
 

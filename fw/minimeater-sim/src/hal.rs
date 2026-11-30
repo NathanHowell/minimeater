@@ -50,7 +50,7 @@ pub struct ServoMech {
     /// as when the current limit pulls the servo's supply down and the servo resets and restarts.
     pub chatter_reads: u32,
     /// Supply current while it moves, holding still, and fully stalled; the load switch's limit, mA. [est: the HS-5065MG's
-    /// listing gives 0.22 A running and 1.2 A stalled; the TPS2553 at R5 = 43.2k limits at about 0.6 A]
+    /// listing gives 0.22 A running and 1.2 A stalled; the TPS2553 at R38 = 43.2k limits at about 0.6 A]
     pub run_ma: f64,
     pub hold_ma: f64,
     pub stall_ma: f64,

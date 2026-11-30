@@ -1,5 +1,5 @@
-//! The damper servo's supply current from the current-sense amplifier's output (ADR 0004): the 0.1 ohm shunt R36 in the
-//! servo's supply and the INA181A1 (U13, gain 20) give 2 mV at the ADC pin per mA, 0 V at 0 A (REF is grounded).
+//! The damper servo's supply current from the current-sense amplifier's output (ADR 0004): the 0.1 ohm shunt R39 in the
+//! servo's supply and the INA181A1 (U11, gain 20) give 2 mV at the ADC pin per mA, 0 V at 0 A (REF is grounded).
 
 /// Shunt resistance times the amplifier's gain: mV at the ADC pin per A.
 pub const MV_PER_A: u32 = 2000;

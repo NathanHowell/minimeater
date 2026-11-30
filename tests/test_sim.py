@@ -73,7 +73,7 @@ def test_fan_load_switch_runs_cool():
 
 
 def test_efuse_holds_vbus_f_under_the_6v_parts_and_limits_attach_charge():
-    """U12 instead of the PTC: no cable ringing reaches VBUS_F, and a plug-in draws a few uC at attach (USB's guideline
+    """U4 instead of the PTC: no cable ringing reaches VBUS_F, and a plug-in draws a few uC at attach (USB's guideline
     is 50 uC) instead of the 100 uF's 0.3-0.6 mC."""
     from minimeater.sim import power as W
 
@@ -144,7 +144,7 @@ def ti_lib():
 
 
 def test_ti_model_is_gentler_than_the_datasheets_load_step(ti_lib):
-    """Figure 18 (0.8 A to 2 A at 1 A/us, 1.8 V, 10 uF) dips about 0.2 V; TI's model dips about 0.13 V: the capture-based U4
+    """Figure 18 (0.8 A to 2 A at 1 A/us, 1.8 V, 10 uF) dips about 0.2 V; TI's model dips about 0.13 V: the capture-based U5
     in rails.py is the more pessimistic of the two, which is why the 3V3 floor uses it."""
     from minimeater.sim import buck_ti as B
 

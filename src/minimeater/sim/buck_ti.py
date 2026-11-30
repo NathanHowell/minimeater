@@ -3,7 +3,7 @@
 Two kinds of run, all 5 V in, L1 2.2 uH, output capacitor and FB divider as listed:
 - the datasheet's own conditions (SLVSDG1C Table 3: 1.8 V, C2 10 uF, no C3): Figure 15 (PSM at 0.1 A) and Figure 18 (a 0.8 A
   to 2 A step at 1 A/us), to see how far the model is from the part's measured waveforms;
-- the board (3V3 from R3 453k / R4 100k, C7 6.8 pF, the derated output capacitors): PSM ripple against load, the TX burst's
+- the board (3V3 from R5 453k / R3 100k, C4 6.8 pF, the derated output capacitors): PSM ripple against load, the TX burst's
   drop below the idle valley, start-up and efficiency.
 The model's losses are far too small, so its efficiency is reported against Figure 9 only to show that (`dissipation.py` keeps
 the datasheet's curve); what it is good for is the ripple, the dips and the start-up.
@@ -19,7 +19,7 @@ from .dissipation import ETA, ETA_LOAD, L1_DCR
 from .power import ESR
 from .rails import C_OUT_3V3, TI_STEP, V3_NOM
 
-R_B = 100e3  # R4 / the datasheet's R2
+R_B = 100e3  # R3 / the datasheet's R2
 LOADS = (0.03, 0.1, 0.35, 1.0)  # A: ripple and efficiency points
 
 
