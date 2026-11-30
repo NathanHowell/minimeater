@@ -10568,16 +10568,6 @@
 		)
 		(uuid "0c926450-9a3b-4c20-a326-139e8ee26426")
 	)
-	(text "U4 TLV62569: the 3V3 digital rail. 2 A synchronous buck, 1.5 MHz, from VBUS_F (5 V).\nVout = 0.6 V x (1 + R3/R4) = 3.32 V; C7 feed-forward; EN tied to VIN (always on).\nLoads: ESP32-C6 (Wi-Fi TX bursts), U8 DVDD, U10, U11, pull-ups.\nIn: C4 10 uF + C14 100 nF at VIN/GND. Out: C5, C6 10 uF. Layout per SLVSDG1C fig. 20."
-		(at 297 84 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "174c6226-9fdc-40ee-8aae-313da535a6de")
-	)
 	(text "Sensor is on the board underside in the vented well"
 		(at 440 240 0)
 		(effects
@@ -10609,56 +10599,6 @@
 		)
 		(uuid "4c9cf3c3-c0db-4992-9841-7966ec6120d3")
 	)
-	(text "U13 INA181A1: servo current\nR36 0.1R, VSERVO_SW -> VSERVO\n(C36 reservoir on servo side).\n2 V/A: 1.2 V at the 0.6 A limit.\nR37/C44 1.6 kHz -> IO2.\nKelvin lines to R36's pads."
-		(at 240.03 203.2 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "77931858-083b-4182-81c6-82f1e66ef0ff")
-	)
-	(text "J6 FAN (Molex KK 254 22-23-2041, 4-pin PWM fan plug)\n1 GND (black)   2 +V = VFAN (yellow/red)\n3 TACH (green) -> FAN_TACH_J -> 1k -> FAN_TACH\n4 PWM (blue) <- FAN_PWM_J <- 100R <- FAN_PWM\nNo pull-down on FAN_PWM: floating = full speed (fail-safe); fan power gated by FAN_EN.\nFAN_TACH 10k pull-up to 3V3 is in the MCU block.\nHand-soldered; not in the JLC BOM/assembly."
-		(at 232.41 255.27 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "879a8f2a-5935-425c-8113-be450df14f62")
-	)
-	(text "Probe ESD: two TPD4E05U06DQAR on the jack side of the series resistors, one per pair of jacks, each jack's tip and ring on adjacent pads. U9: 1/10 TIP1, 2/9 RING1, 4/7 TIP2, 5/6 RING2. U14: 1/10 TIP3, 2/9 RING3, 4/7 TIP4, 5/6 RING4. Straight-through routing (datasheet fig. 7-11): each line runs across the part over its I/O pad and the NC pad opposite (NC pins are not connected inside)"
-		(at 95 272 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8ebce9d8-af5e-4f51-97ec-9d2a93388128")
-	)
-	(text "U6, U7 TPS2553: current-limited power switches from VBUS_F.\nU6 -> VSERVO_SW -> R36 -> VSERVO (servo, J7), limit by R5; U7 -> VFAN (blower, J6), limit by R6.\nEN from the MCU, 100k pull-downs (R8, R9) keep both off through boot.\nOpen-drain FAULT shared on LOAD_FAULT (R7). In: C16/C17 100 nF; out: 10 uF + 100 nF."
-		(at 170 192 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "8eebf776-c9ee-4a2a-b58c-26dc7698349f")
-	)
-	(text "POWER TREE\nVBUS_RAW (USB-C 5 V, D1 SMF5V0A TVS) -> U12 TPS259531 eFuse (2.04 A, 4.2 V/ms soft start, 5.7 V clamp) -> VBUS_F\nVBUS_F -> TLV62569 buck: 3V3, 2 A for MCU\nVBUS_F -> ferrite FB1 -> TLV75533 LDO: 3V3A for ADC\nVBUS_F -> 2x TPS2553: VSERVO_SW (0.6 A) -> 0.1R shunt R36 -> VSERVO; VFAN (0.52 A)\nSurge: the cable sees only 100 nF at attach; D1 clamps its ringing (~7 V) at the eFuse input (20 V);\nVBUS_F stays under 5.3 V, below the 6 V parts (docs/sim/power.md)."
-		(at 150 136 0)
-		(effects
-			(font
-				(size 1.8 1.8)
-			)
-			(justify left bottom)
-		)
-		(uuid "9231e429-1792-49b4-ac4c-4b8a54b5bdac")
-	)
 	(text "USB-C INPUT / ESD (top-left)   PROTECTION (top-mid)   3.3 V BUCK (top-right)   ANALOG LDO (bottom-left)   LOAD SWITCHES (bottom-mid/right)"
 		(at 20 35 0)
 		(effects
@@ -10678,16 +10618,6 @@
 			(justify left bottom)
 		)
 		(uuid "9b0c159c-5fb6-4a78-beb1-ed70719265df")
-	)
-	(text "U2 TPD4E05U06DQAR: ESD clamp at the USB-C, four channels. D+/D- on the\nleft (pins 1/2), CC1/CC2 on the right (pins 4/5). Each line runs straight\nthrough over its I/O pad and the NC pad opposite (1/10 D+, 2/9 D-, 4/7 CC1,\n5/6 CC2; NC pins are not connected inside), so J1, U2 and the ESP32-C6 share\none net per line (90 ohm pair). Rd 5.1k R1, R2 on the J1 side; C19/C20 1 nF\nat the MCU ADC pins. No VBUS pin: D1 clamps VBUS_RAW."
-		(at 128 72 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "a35910bb-9610-4e32-9cba-dad8a7e023b3")
 	)
 	(text "PROBE ADC: ADS122C04 24-bit I2C delta-sigma, address 0x40 (A0=A1=GND), AVDD from 3V3A"
 		(at 455 150 0)
@@ -10710,36 +10640,6 @@
 			(justify left bottom)
 		)
 		(uuid "b7c162bf-38d2-461e-82cd-eee458d09fb6")
-	)
-	(text "J7 SERVO (Molex KK 254 22-23-2031, Hitec plug)\n1 GND (black)   2 +V = VSERVO (red), after the current-sense shunt R36\n3 SIGNAL (yellow) = SERVO_SIG_J <- 330R <- SERVO_PWM\n10k pull-down on SERVO_SIG_J; 100uF reservoir rides servo start current (servo side of R36).\nHand-soldered; not in the JLC BOM/assembly."
-		(at 330.2 255.27 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "c3e05fdc-ea86-4510-90b9-01f356a5a4a2")
-	)
-	(text "PJ-242 pad map from datasheet: 6 = tip, 7 = tip NC switch (to GND: empty jack reads as a hard short = unplugged), 2/3 = sleeve (GND), 4 = ring (RING1..RING4: 4.7k pull-up to 3V3, U9/U14 ESD (shared with the tips) and a 1k series resistor to a GPIO for smart probes; a TS probe's sleeve grounds it, so a plain probe still reads as one), 5 = ring switch (unused)"
-		(at 20 217 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d35fb288-9a39-4701-b62a-62a67932e248")
-	)
-	(text "U5 TLV75533P: the 3V3A analog rail. 500 mA LDO from VBUS_F through FB1 (VBUS_LDO),\nkept apart from the buck's ripple. Feeds U8 AVDD and, through FB2 + R18, VREF_PROBE.\nIn: C8 1 uF. Out: C9 1 uF + C15 100 nF. EN tied to IN."
-		(at 35 192 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "deb8bc43-9b4e-4077-94c9-ff54d4e89e4e")
 	)
 	(text "VREF_PROBE rail: 3V3A - ferrite - 10R - 10uF + 100nF; feeds only the four 47k bias resistors and REFP"
 		(at 455 104 0)
@@ -13471,6 +13371,56 @@
     (at 205.74 378.46 0)
     (effects (font (size 1.27 1.27)) (justify left top))
     (uuid "7a38f967-0f49-457e-bff9-f2a573f076a2")
+  )
+  (text "U5 TLV62569: the 3V3 digital rail. 2 A synchronous buck, 1.5 MHz, from VBUS_F (5 V).\nVout = 0.6 V x (1 + R5/R3) = 3.32 V; C4 feed-forward; EN tied to VIN (always on).\nLoads: ESP32-C6 (Wi-Fi TX bursts), U8 DVDD, U13, U9, pull-ups.\nIn: C1 10 uF + C2 100 nF at VIN/GND. Out: C11, C17 10 uF. Layout per SLVSDG1C fig. 20."
+    (at 297 84 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "27ff5331-028c-47e3-9d6b-a6bcf338d7cc")
+  )
+  (text "U11 INA181A1: servo current\nR39 0.1R, VSERVO_SW -> VSERVO\n(C32 reservoir on servo side).\n2 V/A: 1.2 V at the 0.6 A limit.\nR41/C38 1.6 kHz -> IO2.\nKelvin lines to R39's pads."
+    (at 240.03 203.2 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "466a5ec2-9587-4deb-ae91-c8cd676a83da")
+  )
+  (text "J6 FAN (Molex KK 254 22-05-3041, 4-pin PWM fan plug)\n1 GND (black)   2 +V = VFAN (yellow/red)\n3 TACH (green) -> FAN_TACH_J -> 1k -> FAN_TACH\n4 PWM (blue) <- FAN_PWM_J <- 100R <- FAN_PWM\nNo pull-down on FAN_PWM: floating = full speed (fail-safe); fan power gated by FAN_EN.\nFAN_TACH 10k pull-up to 3V3 is in the MCU block.\nHand-soldered; not in the JLC BOM/assembly."
+    (at 232.41 255.27 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "f6d1fe7b-853c-42ae-ae5c-2237f8e9820b")
+  )
+  (text "Probe ESD: two TPD4E05U06DQAR on the jack side of the series resistors, one per pair of jacks, each jack's tip and ring on adjacent pads. U2: 1/10 TIP1, 2/9 RING1, 4/7 TIP2, 5/6 RING2. U3: 1/10 TIP3, 2/9 RING3, 4/7 TIP4, 5/6 RING4. Straight-through routing (datasheet fig. 7-11): each line runs across the part over its I/O pad and the NC pad opposite (NC pins are not connected inside)"
+    (at 95 272 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "dd29b95a-1bad-446f-80a8-bc1064a4b7c3")
+  )
+  (text "U12, U7 TPS2553: current-limited power switches from VBUS_F.\nU12 -> VSERVO_SW -> R39 -> VSERVO (servo, J7), limit by R38; U7 -> VFAN (blower, J6), limit by R17.\nEN from the MCU, 100k pull-downs (R42, R18) keep both off through boot.\nOpen-drain FAULT shared on LOAD_FAULT (R19). In: C41/C9 100 nF; out: 10 uF + 100 nF."
+    (at 170 192 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "91621a0a-7a8e-4d54-9d84-21531048812b")
+  )
+  (text "POWER TREE\nVBUS_RAW (USB-C 5 V, D1 SMF5V0A TVS) -> U4 TPS259531 eFuse (2.04 A, 4.2 V/ms soft start, 5.7 V clamp) -> VBUS_F\nVBUS_F -> TLV62569 buck: 3V3, 2 A for MCU\nVBUS_F -> ferrite FB1 -> TLV75533 LDO: 3V3A for ADC\nVBUS_F -> 2x TPS2553: VSERVO_SW (0.6 A) -> 0.1R shunt R39 -> VSERVO; VFAN (0.52 A)\nSurge: the cable sees only 100 nF at attach; D1 clamps its ringing (~7 V) at the eFuse input (20 V);\nVBUS_F stays under 5.3 V, below the 6 V parts (docs/sim/power.md)."
+    (at 150 136 0)
+    (effects (font (size 1.8 1.8)) (justify left bottom))
+    (uuid "56c6d256-ab07-4602-9f37-147a588162e6")
+  )
+  (text "U1 TPD4E05U06DQAR: ESD clamp at the USB-C, four channels. CC2/D+ on the\nleft (pins 1/2), D-/CC1 on the right (pins 4/5). Each line runs straight\nthrough over its I/O pad and the NC pad opposite (1/10 CC2, 2/9 D+, 4/7 D-,\n5/6 CC1; NC pins are not connected inside), so J1, U1 and the ESP32-C6 share\none net per line (90 ohm pair). Rd 5.1k R1, R2 on the J1 side; C31/C29 1 nF\nat the MCU ADC pins. No VBUS pin: D1 clamps VBUS_RAW."
+    (at 128 72 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "ae683479-b357-4ce7-b971-b73814ee7d7c")
+  )
+  (text "J7 SERVO (Molex KK 254 22-05-3031, Hitec plug)\n1 GND (black)   2 +V = VSERVO (red), after the current-sense shunt R39\n3 SIGNAL (yellow) = SERVO_SIG_J <- 330R <- SERVO_PWM\n10k pull-down on SERVO_SIG_J; 100uF reservoir rides servo start current (servo side of R39).\nHand-soldered; not in the JLC BOM/assembly."
+    (at 330.2 255.27 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "bc9c0a70-8ac7-4493-b8a8-6ceaae67ac24")
+  )
+  (text "PJ-242 pad map from datasheet: 6 = tip, 7 = tip NC switch (to GND: empty jack reads as a hard short = unplugged), 2/3 = sleeve (GND), 4 = ring (RING1..RING4: 4.7k pull-up to 3V3, U2/U3 ESD (shared with the tips) and a 1k series resistor to a GPIO for smart probes; a TS probe's sleeve grounds it, so a plain probe still reads as one), 5 = ring switch (unused)"
+    (at 20 217 0)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid "f1d220fa-3d50-4b25-8063-9d9092623f88")
+  )
+  (text "U6 TLV75533P: the 3V3A analog rail. 500 mA LDO from VBUS_F through FB1 (VBUS_LDO),\nkept apart from the buck's ripple. Feeds U8 AVDD and, through FB2 + R8, VREF_PROBE.\nIn: C6 1 uF. Out: C19 1 uF + C22 100 nF. EN tied to IN."
+    (at 35 192 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "1a9d5c16-f28b-4f47-89d3-ad636b7c62ef")
   )
 	(symbol
 		(lib_id "power:GND")
