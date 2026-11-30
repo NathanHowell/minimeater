@@ -10741,16 +10741,6 @@
 		)
 		(uuid "deb8bc43-9b4e-4077-94c9-ff54d4e89e4e")
 	)
-	(text "U1 ESP32-C6-WROOM-1-N8 pin plan (signal | GPIO | why)\nCC1, CC2 | IO0, IO1 | CC voltage sense (ADC1_CH0/1), 1 nF filters\nSERVO_ISENSE | IO2 | servo current: 0.1 ohm shunt R36, INA181A1 U13, 2 V/A, R37/C44 filter (ADC1_CH2; next to the servo corner)\nLOAD_FAULT | IO3 | load switch fault flags (pull-up R7 on power block)\nUSB_DN, USB_DP | IO12, IO13 | native USB Serial/JTAG\nLED | IO10 | status LED D2 via 680R\nBTN | IO9 | button SW1 to GND (also boot-strap pin: held low at reset = download mode)\nFAN_EN | IO11 | fan load switch enable\nFAN_PWM, FAN_TACH | IO18, IO19 | fan drive, open-collector tach with 10k pull-up\nSERVO_PWM, SERVO_EN | IO20, IO21 | servo signal, servo load switch enable\nI2C_SDA, I2C_SCL | IO22, IO23 | I2C bus (ATECC608B, ADC), 4.7k pull-ups here\nUART_TX, UART_RX | TXD0 (IO16), RXD0 (IO17) | bring-up console on test pads\nEN | EN | 10k pull-up + 1uF reset RC, TP_EN\nRING_IO1..4 | IO7, IO6, IO5, IO4 | the jacks' rings for smart probes (minimeat-098): one-wire serial, open-drain, 4.7k pull-up to 3V3, 1k series, U14 ESD. A TS plug grounds its ring: at boot that is harmless (IO4/IO5 only pick SDIO edges, IO6/IO7 are not straps). The ADC's DRDY pin is not wired (the driver polls the DRDY bit over I2C)\nSpare, no-connect | IO8, IO15 (strapping, left floating)"
-		(at 205.74 378.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "ee9641ed-ac26-4a18-91f1-cad3bfa9534c")
-	)
 	(text "VREF_PROBE rail: 3V3A - ferrite - 10R - 10uF + 100nF; feeds only the four 47k bias resistors and REFP"
 		(at 455 104 0)
 		(effects
@@ -13477,6 +13467,11 @@
 		)
 		(uuid "0e89a2c6-64e7-442f-8385-3eab782dd916")
 	)
+  (text "U10 ESP32-C6-WROOM-1-N8 pin plan (signal | GPIO | why)\nCC1, CC2 | IO0, IO1 | CC voltage sense (ADC1_CH0/1), 1 nF filters\nSERVO_ISENSE | IO2 | servo current: 0.1 ohm shunt R39, INA181A1 U11, 2 V/A, R41/C38 filter (ADC1_CH2; next to the servo corner)\nLOAD_FAULT | IO3 | load switch fault flags (pull-up R19 on power block)\nUSB_DN, USB_DP | IO12, IO13 | native USB Serial/JTAG\nLED | IO10 | status LED D2 via 680R\nBTN | IO9 | button SW1 to GND (also boot-strap pin: held low at reset = download mode)\nFAN_EN | IO11 | fan load switch enable\nFAN_PWM, FAN_TACH | IO18, IO19 | fan drive, open-collector tach with 10k pull-up\nSERVO_PWM, SERVO_EN | IO20, IO21 | servo signal, servo load switch enable\nI2C_SDA, I2C_SCL | IO23, IO22 | I2C bus (ATECC608B, ADC), 4.7k pull-ups here\nUART_TX, UART_RX | TXD0 (IO16), RXD0 (IO17) | bring-up console on test pads\nEN | EN | 10k pull-up + 1uF reset RC, TP_EN\nRING_IO1..4 | IO7, IO6, IO5, IO4 | the jacks' rings for smart probes (minimeat-098): one-wire serial, open-drain, 4.7k pull-up to 3V3, 1k series, U2/U3 ESD. A TS plug grounds its ring: at boot that is harmless (IO4/IO5 only pick SDIO edges, IO6/IO7 are not straps). The ADC's DRDY pin is not wired (the driver polls the DRDY bit over I2C)\nSpare, no-connect | IO8, IO15 (strapping, left floating)"
+    (at 205.74 378.46 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid "7a38f967-0f49-457e-bff9-f2a573f076a2")
+  )
 	(symbol
 		(lib_id "power:GND")
 		(at 243.84 326.39 0)
